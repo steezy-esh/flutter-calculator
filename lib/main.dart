@@ -34,6 +34,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
     '4', '5', '6', '*',
     '1', '2', '3', '-',
     'C', '0', '=', '+',
+    'x²', // <-- Add square button
   ];
 
   void _onButtonPressed(String value) {
@@ -52,6 +53,23 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
           _display = '$_expression = $_result';
           _expression = _result; // allow chaining calculations
           _error = false;
+        } catch (e) {
+          _result = '';
+          _display = 'Error';
+          _error = true;
+        }
+      } else if (value == 'x²') {
+        try {
+          if (_expression.isNotEmpty) {
+            final exp = Expression.parse(_expression.replaceAll('×', '*').replaceAll('÷', '/'));
+            final evaluator = const ExpressionEvaluator();
+            final evalResult = evaluator.eval(exp, {});
+            final squared = (num.parse(evalResult.toString()) * num.parse(evalResult.toString()));
+            _result = squared.toString();
+            _display = '($_expression)² = $_result';
+            _expression = _result;
+            _error = false;
+          }
         } catch (e) {
           _result = '';
           _display = 'Error';
